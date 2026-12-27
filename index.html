@@ -27,6 +27,9 @@ footer{font-size:.72rem;color:#8fa0a8;margin-top:32px}
 #sub button[aria-pressed=true]{border-color:#a82a22;color:#a82a22}
 #gen{display:flex;flex-wrap:wrap;gap:8px}
 #gen button{flex:0 0 auto;font-size:.8rem;padding:4px 10px;border-width:1px;border-radius:99px}
+li{cursor:pointer}
+li em{display:block;font-style:normal;font-size:.8rem;color:#ffd873;margin-top:4px}
+li.aberto small+small{display:block;overflow:visible}
 </style></head><body><main>
 <header><h1>Próxima Cena</h1></header>
 <nav id="abas"><button type="button" data-v="f" aria-pressed="true">Por título</button><button type="button" data-v="g">Letterboxd</button></nav>
@@ -73,8 +76,13 @@ function mostrar(listas,visto){
     const t=document.createElement('strong'),i=document.createElement('small'),s=document.createElement('small');
     t.textContent=f.title||f.name;
     i.textContent=[f.tipo==='tv'?'Série':'Filme',(f.release_date||f.first_air_date||'').slice(0,4),'nota '+f.vote_average.toFixed(1)].join(' · ');
-    s.textContent=(f.overview||'').slice(0,140)+(f.overview?.length>140?'…':'');
-    d.append(t,i,s); li.append(img,d); return li;
+    s.textContent=f.overview||'Sem descrição em português.';
+    const v=document.createElement('em'); v.textContent='ver mais';
+    d.append(t,i,s,v); li.append(img,d);
+    // Tocar no cartaz abre ou fecha a descrição inteira
+    li.tabIndex=0; li.onclick=()=>v.textContent=li.classList.toggle('aberto')?'ver menos':'ver mais';
+    li.onkeydown=e=>{if(e.key==='Enter') li.click()};
+    return li;
   }));
   $('msg').textContent=top.length?'Para a próxima cena:':'Não achei sugestões novas.';
 }
